@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Virasat-Namma | Karnataka Heritage Guide</title>
+<meta name="description" content="Discover Karnataka's rich heritage — temples, forts, and inscriptions with stories, audio guides, and a digital travel passport.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Noto+Serif+Kannada:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash-screen">
+  <div class="splash-mandala"></div>
+  <div class="splash-content">
+    <div class="splash-om">᳀</div>
+    <h1 class="splash-title">Virasat<span>-Namma</span></h1>
+    <p class="splash-sub">ವಿರಾಸತ್-ನಮ್ಮ</p>
+    <p class="splash-tagline">Karnataka's Living Heritage</p>
+    <div class="splash-loader"><div></div></div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app" class="hidden">
+
+  <!-- ====== HOME SCREEN ====== -->
+  <div id="screen-home" class="screen active">
+    <div class="screen-header">
+      <div class="header-ornament top-left"></div>
+      <div class="header-ornament top-right"></div>
+      <div class="header-inner">
+        <div class="app-logo-small">
+          <span class="logo-icon">🛕</span>
+          <span class="logo-text">Virasat-Namma</span>
+        </div>
+        <div class="header-subtitle" id="home-subtitle">Discover nearby heritage</div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search sites or district..." oninput="filterSites()">
+        </div>
+        <div class="filter-chips">
+          <button class="chip active" onclick="setFilter('All', this)">All</button>
+          <button class="chip" onclick="setFilter('Temple', this)">🛕 Temple</button>
+          <button class="chip" onclick="setFilter('Fort', this)">🏰 Fort</button>
+          <button class="chip" onclick="setFilter('Monolith', this)">🗿 Monolith</button>
+        </div>
+      </div>
+    </div>
+    <div class="site-grid" id="site-grid"></div>
+    <div class="no-results hidden" id="no-results">
+      <p>🔍 No sites found. Try a different search.</p>
+    </div>
+  </div>
+
+  <!-- ====== SITE DETAIL SCREEN ====== -->
+  <div id="screen-detail" class="screen">
+    <div class="detail-hero" id="detail-hero">
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <div class="detail-hero-overlay">
+        <div class="detail-badges" id="detail-badges"></div>
+        <h2 class="detail-name-en" id="detail-name-en"></h2>
+        <p class="detail-name-kn" id="detail-name-kn"></p>
+        <p class="detail-dynasty" id="detail-dynasty"></p>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-actions">
+        <button class="btn-audio" id="btn-audio" onclick="toggleAudio()">
+          <span id="audio-icon">▶</span> Audio Guide
+        </button>
+        <button class="btn-lang" onclick="toggleDetailLang()" id="btn-detail-lang">ಕನ್ನಡ</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchTab('history', this)" id="tab-history">History</button>
+        <button class="tab" onclick="switchTab('architecture', this)" id="tab-architecture">Architecture</button>
+        <button class="tab" onclick="switchTab('legend', this)" id="tab-legend">Legend</button>
+      </div>
+      <div class="tab-content" id="tab-content"></div>
+      <div class="hidden-fact-card" id="hidden-fact-card">
+        <div class="hidden-fact-locked" id="hidden-fact-locked">
+          <div class="fact-lock-icon">🔒</div>
+          <p class="fact-lock-text">Hidden Fact</p>
+          <p class="fact-blurred">Scan the QR code at the heritage site to unlock a secret fact about this monument!</p>
+          <button class="btn-scan-qr" onclick="navigateTo('scanner')">📷 Scan QR to Unlock</button>
+        </div>
+        <div class="hidden-fact-unlocked hidden" id="hidden-fact-unlocked">
+          <div class="fact-unlock-icon">✨</div>
+          <p class="fact-unlocked-label">Hidden Fact Unlocked!</p>
+          <p class="fact-text" id="fact-text"></p>
+        </div>
+      </div>
+      <button class="btn-checkin" id="btn-checkin" onclick="checkIn()">
+        📍 Check In Here
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== QR SCANNER SCREEN ====== -->
+  <div id="screen-scanner" class="screen">
+    <div class="scanner-header">
+      <h2>📷 QR Scanner</h2>
+      <p id="scanner-subtitle">Point at the site QR code</p>
+    </div>
+    <div class="scanner-body">
+      <div class="viewfinder-wrap">
+        <video id="qr-video" autoplay playsinline muted></video>
+        <canvas id="qr-canvas" style="display:none"></canvas>
+        <div class="viewfinder-frame">
+          <div class="corner tl"></div><div class="corner tr"></div>
+          <div class="corner bl"></div><div class="corner br"></div>
+          <div class="scan-line"></div>
+        </div>
+      </div>
+      <p class="scanner-hint" id="scanner-hint">Align the QR code within the frame</p>
+      <div class="manual-entry-wrap">
+        <p class="manual-label">— or try a demo —</p>
+        <div class="demo-qr-grid" id="demo-qr-grid"></div>
+      </div>
+    </div>
+    <div id="scan-toast" class="scan-toast hidden"></div>
+  </div>
+
+  <!-- ====== PASSPORT SCREEN ====== -->
+  <div id="screen-passport" class="screen">
+    <div class="passport-header">
+      <div class="passport-cover-deco"></div>
+      <div class="passport-title-wrap">
+        <span class="passport-icon">🗺️</span>
+        <h2 id="passport-title">My Heritage Journey</h2>
+        <p id="passport-count-label">0 sites visited</p>
+      </div>
+      <div class="passport-progress-wrap">
+        <div class="passport-progress-bar">
+          <div class="passport-progress-fill" id="passport-progress-fill"></div>
+        </div>
+        <p class="passport-progress-text" id="passport-progress-text">0 of 6 sites explored</p>
+      </div>
+    </div>
+    <div class="passport-body" id="passport-body"></div>
+  </div>
+
+  <!-- ====== ABOUT SCREEN ====== -->
+  <div id="screen-about" class="screen">
+    <div class="about-header">
+      <div class="about-mandala"></div>
+      <h2 class="about-title">Virasat-Namma</h2>
+      <p class="about-tagline" id="about-tagline">Preserving Karnataka's civilizational memory,<br>one monument at a time</p>
+    </div>
+    <div class="about-body">
+      <div class="about-section">
+        <h3 id="about-how-title">How to Use</h3>
+        <div class="how-steps">
+          <div class="how-step"><div class="step-num">1</div><div class="step-text" id="step1">Tap <strong>Discover</strong> to explore Karnataka's heritage sites near you</div></div>
+          <div class="how-step"><div class="step-num">2</div><div class="step-text" id="step2">Visit a site, tap <strong>Check In</strong>, and scan the on-site QR code to unlock hidden facts</div></div>
+          <div class="how-step"><div class="step-num">3</div><div class="step-text" id="step3">Collect stamps in your <strong>Travel Passport</strong> and complete all 6 sites!</div></div>
+        </div>
+      </div>
+      <div class="about-section">
+        <h3 id="about-lang-title">Language Preference</h3>
+        <div class="lang-toggle-wrap">
+          <span id="lang-en-label">English</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="global-lang-toggle" onchange="toggleGlobalLang()">
+            <span class="toggle-slider"></span>
+          </label>
+          <span id="lang-kn-label">ಕನ್ನಡ</span>
+        </div>
+      </div>
+      <div class="about-section credits-section">
+        <h3>Credits</h3>
+        <p>Archaeological Survey of India (ASI)</p>
+        <p>Karnataka Tourism Board</p>
+        <p>UNESCO World Heritage Programme</p>
+        <p class="credits-love">Made with ❤️ for Karnataka's heritage</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-btn active" onclick="navigateTo('home')" id="nav-home">
+      <span class="nav-icon">🏠</span><span class="nav-label" data-en="Discover" data-kn="ಅನ್ವೇಷಿಸಿ">Discover</span>
+    </button>
+    <button class="nav-btn" onclick="navigateTo('scanner')" id="nav-scanner">
+      <span class="nav-icon">📷</span><span class="nav-label" data-en="Scanner" data-kn="ಸ್ಕ್ಯಾನರ್">Scanner</span>
+    </button>
+    <button class="nav-btn" onclick="navigateTo('passport')" id="nav-passport">
+      <span class="nav-icon">🗺️</span><span class="nav-label" data-en="Passport" data-kn="ಪಾಸ್‌ಪೋರ್ಟ್">Passport</span>
+    </button>
+    <button class="nav-btn" onclick="navigateTo('about')" id="nav-about">
+      <span class="nav-icon">ℹ️</span><span class="nav-label" data-en="About" data-kn="ಬಗ್ಗೆ">About</span>
+    </button>
+  </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

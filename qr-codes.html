@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virasat-Namma QR Codes</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #FFF8E7; /* Sandstone Cream */
+            color: #2D2418;
+            padding: 40px;
+            text-align: center;
+        }
+        h1 {
+            color: #FF6F00; /* Deep Saffron */
+            margin-bottom: 10px;
+        }
+        p {
+            color: #5A4A35;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 2px solid #FFD700; /* Temple Gold */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .qr-wrapper {
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+        }
+        .site-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        .site-id {
+            color: #777;
+            font-size: 0.9em;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Virasat-Namma</h1>
+    <p>Point your app's QR Scanner at these codes on your screen to unlock hidden facts and check in!</p>
+
+    <div class="grid" id="qr-grid"></div>
+
+    <script>
+        const sites = [
+            { id: "SITE_001", name: "Belur Chennakeshava Temple" },
+            { id: "SITE_002", name: "Hampi Virupaksha Temple" },
+            { id: "SITE_003", name: "Badami Cave Temples" },
+            { id: "SITE_004", name: "Shravanabelagola Monolith" },
+            { id: "SITE_005", name: "Aihole Durga Temple" },
+            { id: "SITE_006", name: "Pattadakal Temple Complex" }
+        ];
+
+        const grid = document.getElementById('qr-grid');
+
+        sites.forEach(site => {
+            // Create Card
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            const title = document.createElement('div');
+            title.className = 'site-name';
+            title.textContent = site.name;
+
+            const idLabel = document.createElement('div');
+            idLabel.className = 'site-id';
+            idLabel.textContent = site.id;
+
+            const qrWrapper = document.createElement('div');
+            qrWrapper.className = 'qr-wrapper';
+
+            // Generate QR
+            new QRCode(qrWrapper, {
+                text: site.id,
+                width: 150,
+                height: 150,
+                colorDark : "#2D2418",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+
+            card.appendChild(title);
+            card.appendChild(idLabel);
+            card.appendChild(qrWrapper);
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+</html>
